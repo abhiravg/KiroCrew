@@ -488,5 +488,7 @@
   "apps.designCritique.composer.critique_this_flow_count_screens",
   "apps.designCritique.scopingPicker.critique_this_flow_count_screens",
   "apps.designCritique.composer.staged_flow_hint",
-  "apps.designCritique.designCritiquePage.rail_flow"
+  "apps.designCritique.designCritiquePage.rail_flow",
+  "pages.settings.instancesPanel.warm_cap_count",
+  "pages.settings.postureDisclosure.show_more_count"
 ]
