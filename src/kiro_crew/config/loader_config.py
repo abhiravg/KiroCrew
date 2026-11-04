@@ -70,7 +70,7 @@ from kiro_crew.config.loader_snapshots import (
     publish_config_timezone,
 )
 from kiro_crew.config.paths import config_package_dir, kiro_agents_dir
-from kiro_crew.config.resolution import _subtract_overlay
+from kiro_crew.config.resolution import _canonical_renamed_keys, _subtract_overlay
 from kiro_crew.config.sections import (
     ACTIVATION_ALWAYS,
     ACTIVATION_MENTION,
@@ -885,7 +885,8 @@ class KiroCrewConfig:
                                 k: canonical[k] for k in rl_overlay if k in canonical
                             },
                         }
-                    overlay_owned = raw_local
+                    # Renamed keys compare under the name save() emits.
+                    overlay_owned = _canonical_renamed_keys(raw_local)
             except (json.JSONDecodeError, UnicodeDecodeError, OSError):
                 pass
 
@@ -918,7 +919,8 @@ class KiroCrewConfig:
             if overlay_owned is not None:
                 # What config.json stores keeps its own value under an
                 # overlay-owned leaf, so dropping the overlay later still finds it.
-                d = _subtract_overlay(d, overlay_owned, stored)
+                # Both sides name a renamed key the way save() emits it.
+                d = _subtract_overlay(d, overlay_owned, _canonical_renamed_keys(stored))
                 # An equal overlay value must not erase a choice the base file owns.
                 _restore_stored_harness_fields(d)
             write_config_atomically(p, stamp_config_meta(d))
