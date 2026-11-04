@@ -118,6 +118,14 @@ the work and its context. That freedom includes a theme, atmosphere and
 visual metaphor, as well as an abstract design. Let that character reach
 across the page rather than stop at a heading or an icon.
 
+**Themed pages are an option.** `THEMES.md` beside this file holds
+whole-page theme ideas, such as an arcade cabinet, a cork board or a
+departure board. Read it when the person asks for a themed or playful page,
+or asks what looks are possible, and name two or three. A clean, plain page
+is just as correct, and a theme is never required. When one is used, it
+changes only the look: every value stays bound to its fold and every link
+keeps working.
+
 **Give the whole page visual depth.** Backgrounds, wallpaper, pattern,
 texture, expressive frames and layered surfaces are welcome parts of the
 design. Their purpose can be atmosphere rather than measurement. Give the
