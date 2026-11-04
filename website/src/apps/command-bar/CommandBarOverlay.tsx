@@ -69,6 +69,20 @@ export default function CommandBarOverlay({
   const vv = useVisualViewport()
   const inputRef = useRef<HTMLInputElement | null>(null)
   const dialogRef = useRef<HTMLDivElement | null>(null)
+  // The control focus goes back to when the bar is dismissed: the header button
+  // or the message box the user opened it from. Read on the first render, before
+  // the input's commit-phase `autoFocus` runs, so it is the real opener rather
+  // than the bar's own input. The host mounts the bar once per open, so this
+  // captures each opener afresh. Only a dismiss restores it (see the Escape and
+  // backdrop handlers below); a row pick or an action that switches chats leaves
+  // focus to that path, so the caret is not pulled back into a composer whose
+  // session switch is still settling.
+  const [opener] = useState(() => document.activeElement as HTMLElement | null)
+  const restoreOpenerFocus = useCallback(() => {
+    if (opener?.isConnected && !dialogRef.current?.contains(opener)) {
+      opener.focus({ preventScroll: true })
+    }
+  }, [opener])
   // Seeded from what the host caught while this chunk loaded, so keys typed right
   // after the gesture rank the first render instead of being lost. The host mounts
   // the bar once per open, so this is also what makes each open start fresh.
@@ -196,7 +210,14 @@ export default function CommandBarOverlay({
   // the trap has to be real. Escape is owned by the dialog panel's own keydown
   // handler below, which needs it to pop a scope before it closes the bar (and
   // claims it through the IME latch first).
-  useDialogFocusTrap(dialogRef, onClose, { handleEscape: false })
+  // `restoreFocus: false`: the trap still moves focus into the bar on open, but
+  // the bar owns the return itself, on the dismiss paths only. The trap's own
+  // restore runs on every close, which would pull focus back to the opener after
+  // a row pick too -- and a row that switches chats closes the bar before its
+  // switch has settled, so that return would land the caret in a composer bound
+  // to a session still in flight. The opener captured above is restored only by
+  // the Escape and backdrop handlers.
+  useDialogFocusTrap(dialogRef, onClose, { handleEscape: false, restoreFocus: false })
   const {
     sessions,
     openSessionsKey,
@@ -627,7 +648,8 @@ export default function CommandBarOverlay({
       // beats stopping propagation on the card, which would put a mouse handler on a
       // non-interactive dialog element for no behavioural gain.
       onMouseDown={e => {
-        if (e.target === e.currentTarget) onClose()
+        // A backdrop click is a dismiss, so focus goes back to the opener.
+        if (e.target === e.currentTarget) { restoreOpenerFocus(); onClose() }
       }}
     >
       {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- a dialog owns the keyboard dismissal of its own subtree; the handler below is Escape only, and every gesture inside is on a real control */}
@@ -676,6 +698,9 @@ export default function CommandBarOverlay({
             inputRef.current?.focus()
             return
           }
+          // A bare Escape with no scope or argument to step out of is a dismiss,
+          // so focus goes back to the opener.
+          restoreOpenerFocus()
           onClose()
         }}
       >
