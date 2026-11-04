@@ -18253,7 +18253,7 @@
       },
       "chatPanel": {
         "advanced": "Avancé",
-        "agent_model_pin_overrides_default": "Les nouveaux chats sur l’agent <agent/> utilisent son propre modèle épinglé <model/>, pas ce réglage. Tu pourras réépingler un modèle plus tard depuis le sélecteur de modèle du chat.",
+        "agent_model_pin_overrides_default": "Un chat que tu diriges vers l’agent <agent/> avec « Changer d’agent » utilise son propre modèle épinglé <model/>, pas ce réglage. Le bouton « Nouveau chat » utilise ce réglage.",
         "agent_template_pin_overrides_default": "Les nouveaux chats sur l’agent <agent/> utilisent <model/>, qui vient de son modèle d’agent ou de la valeur par défaut du backend, pas de ce réglage. Cet agent n’épingle pas de modèle lui-même, il n’y a donc rien à retirer ici. Pour en choisir un, ouvre le sélecteur de modèle du chat et épingle un modèle à cet agent.",
         "discovery": "Découverte",
         "rail_label": "Paramètres du chat",

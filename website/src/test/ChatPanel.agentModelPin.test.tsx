@@ -101,9 +101,15 @@ describe('ChatPanel — default agent model pin notice', () => {
     wrap()
     await settled()
     const notice = await screen.findByTestId('agent-model-pin-notice')
+    // #29725: this notice is for a chat pointed at the agent as a crewmate (via
+    // Switch agent), not the New chat button — which is a default-template
+    // session that never reads this crewmate's pin and runs the Default Model
+    // setting. The copy must name the button as using this setting, so the row
+    // above does not read as a no-op, and must not say "New chats ... use" it.
     expect(notice).toHaveTextContent(
-      'New chats on the default agent use its own pinned model claude-opus-5, not this setting. You can pin a model again later from the chat model picker.'
+      'A chat you point at the default agent with Switch agent uses its own pinned model claude-opus-5, not this setting. The New chat button uses this setting.'
     )
+    expect(notice).not.toHaveTextContent('New chats on the default agent use its own pinned model')
     // The button says what it does and names no successor model: clearing hands
     // new chats to the next tier down, which may be the agent's template rather
     // than the global default, and the panel cannot tell which in advance.
@@ -165,7 +171,7 @@ describe('ChatPanel — default agent model pin notice', () => {
     wrap()
     await settled()
     const notice = await screen.findByTestId('agent-model-pin-notice')
-    expect(notice).toHaveTextContent('New chats on the default agent use')
+    expect(notice).toHaveTextContent('point at the default agent with Switch agent')
     expect(notice).not.toHaveTextContent('Kiro')
   })
 
